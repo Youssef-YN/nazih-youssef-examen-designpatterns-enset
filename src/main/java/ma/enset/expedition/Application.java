@@ -15,6 +15,7 @@ import ma.enset.expedition.model.TypeSite;
 import ma.enset.expedition.observer.ServiceInformationClient;
 import ma.enset.expedition.observer.TableauDeBord;
 import ma.enset.expedition.tarif.PolitiqueTarifaire;
+import ma.enset.expedition.tarif.RegistrePolitiques;
 import ma.enset.expedition.tarif.TarifExpress;
 
 public class Application {
@@ -157,6 +158,14 @@ public class Application {
         essayer(() -> Expedition.builder()
                 .troncon(new TronconSimple(casablanca, rabat, 90))
                 .build());
+
+        System.out.println("--- Registre ---");
+        System.out.println("Politiques : " + RegistrePolitiques.getNoms());
+        for (String nom : RegistrePolitiques.getNoms()) {
+            construite.getItineraire().get(1).setPolitiqueTarifaire(RegistrePolitiques.get(nom));
+            System.out.printf(Locale.ROOT, "  %s : %.2f DH%n", nom, construite.estimerCout());
+        }
+        essayer(() -> RegistrePolitiques.get("Premium"));
     }
 
     private static void afficherOptions(Expedition expedition) {
