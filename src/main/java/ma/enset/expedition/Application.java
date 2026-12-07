@@ -1,10 +1,12 @@
 package ma.enset.expedition;
 
+import java.util.Locale;
 import ma.enset.expedition.model.Colis;
 import ma.enset.expedition.model.Expedition;
 import ma.enset.expedition.model.Site;
 import ma.enset.expedition.model.Troncon;
 import ma.enset.expedition.model.TypeSite;
+import ma.enset.expedition.tarif.TarifExpress;
 
 public class Application {
     public static void main(String[] args) {
@@ -15,9 +17,19 @@ public class Application {
         Expedition expedition = new Expedition(new Colis("COL-001", 4.5));
         afficher(expedition);
 
+        try {
+            expedition.estimerCout();
+        } catch (IllegalStateException e) {
+            System.out.println("Erreur : " + e.getMessage());
+        }
+
         expedition.ajouterTroncon(new Troncon(casablanca, rabat, 90));
         expedition.ajouterTroncon(new Troncon(rabat, kenitra, 45));
         afficher(expedition);
+        afficherCout(expedition);
+
+        expedition.getItineraire().get(1).setPolitiqueTarifaire(new TarifExpress());
+        afficherCout(expedition);
 
         try {
             expedition.ajouterTroncon(new Troncon(rabat, casablanca, 90));
@@ -47,5 +59,15 @@ public class Application {
                     + troncon.getDistance() + " km");
         }
         System.out.println("Itinéraire valide : " + expedition.estValide());
+    }
+
+    private static void afficherCout(Expedition expedition) {
+        double poids = expedition.getColis().getPoids();
+        for (Troncon troncon : expedition.getItineraire()) {
+            System.out.printf(Locale.ROOT, "  %s -> %s | %s | %.2f DH%n",
+                    troncon.getDepart().getNom(), troncon.getArrivee().getNom(),
+                    troncon.getPolitiqueTarifaire().getClass().getSimpleName(), troncon.calculerCout(poids));
+        }
+        System.out.printf(Locale.ROOT, "Coût estimé : %.2f DH%n", expedition.estimerCout());
     }
 }

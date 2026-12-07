@@ -35,6 +35,17 @@ public class Expedition {
         return !itineraire.isEmpty();
     }
 
+    public double estimerCout() {
+        if (!estValide()) {
+            throw new IllegalStateException("Estimation impossible : itinéraire invalide");
+        }
+        double total = 0;
+        for (Troncon troncon : itineraire) {
+            total += troncon.calculerCout(colis.getPoids());
+        }
+        return total;
+    }
+
     public Colis getColis() {
         return colis;
     }
