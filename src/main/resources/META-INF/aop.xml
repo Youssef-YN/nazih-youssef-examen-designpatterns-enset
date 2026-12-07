@@ -1,0 +1,8 @@
+<aspectj>
+    <aspects>
+        <aspect name="ma.enset.expedition.aspects.LoggingAspect"/>
+    </aspects>
+    <weaver>
+        <include within="ma.enset.expedition..*"/>
+    </weaver>
+</aspectj>
