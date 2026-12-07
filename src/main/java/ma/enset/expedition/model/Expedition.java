@@ -117,4 +117,34 @@ public class Expedition implements Observable {
     public List<Troncon> getItineraire() {
         return Collections.unmodifiableList(itineraire);
     }
+
+    public static ExpeditionBuilder builder() {
+        return new ExpeditionBuilder();
+    }
+
+    public static class ExpeditionBuilder {
+        private Colis colis;
+        private final List<Troncon> troncons = new ArrayList<>();
+
+        public ExpeditionBuilder colis(Colis colis) {
+            this.colis = colis;
+            return this;
+        }
+
+        public ExpeditionBuilder troncon(Troncon troncon) {
+            troncons.add(troncon);
+            return this;
+        }
+
+        public Expedition build() {
+            if (colis == null) {
+                throw new IllegalStateException("Le colis est obligatoire");
+            }
+            Expedition expedition = new Expedition(colis);
+            for (Troncon troncon : troncons) {
+                expedition.ajouterTroncon(troncon);
+            }
+            return expedition;
+        }
+    }
 }

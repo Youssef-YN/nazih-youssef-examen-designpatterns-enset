@@ -88,8 +88,10 @@ public class Application {
         System.out.println("COL-001 : " + expedition.getEtat().getNom());
 
         System.out.println("--- Notifications ---");
-        Expedition suivie = new Expedition(new Colis("COL-004", 2.0));
-        suivie.ajouterTroncon(new TronconSimple(casablanca, rabat, 90));
+        Expedition suivie = Expedition.builder()
+                .colis(new Colis("COL-004", 2.0))
+                .troncon(new TronconSimple(casablanca, rabat, 90))
+                .build();
         TableauDeBord tableauDeBord = new TableauDeBord();
         ServiceInformationClient serviceClient = new ServiceInformationClient();
         suivie.subscribe(tableauDeBord);
@@ -100,9 +102,11 @@ public class Application {
         suivie.confirmerLivraison();
 
         System.out.println("--- Options ---");
-        Expedition avecOptions = new Expedition(new Colis("COL-005", 4.5));
-        avecOptions.ajouterTroncon(new TronconSimple(casablanca, rabat, 90));
-        avecOptions.ajouterTroncon(new TronconSimple(rabat, kenitra, 45));
+        Expedition avecOptions = Expedition.builder()
+                .colis(new Colis("COL-005", 4.5))
+                .troncon(new TronconSimple(casablanca, rabat, 90))
+                .troncon(new TronconSimple(rabat, kenitra, 45))
+                .build();
         afficherOptions(avecOptions);
 
         avecOptions.remplacerTroncon(0, new SuiviRenforce(avecOptions.getItineraire().get(0)));
@@ -118,8 +122,10 @@ public class Application {
         afficherOptions(avecOptions);
 
         System.out.println("--- Contrôle d'accès ---");
-        Expedition protegee = new Expedition(new Colis("COL-006", 3.0));
-        protegee.ajouterTroncon(new TronconSimple(rabat, kenitra, 45));
+        Expedition protegee = Expedition.builder()
+                .colis(new Colis("COL-006", 3.0))
+                .troncon(new TronconSimple(rabat, kenitra, 45))
+                .build();
         protegee.subscribe(new TableauDeBord());
         securite.logout();
         essayer(protegee::expedier);
@@ -135,6 +141,22 @@ public class Application {
         securite.authenticate("agent", "1234");
         protegee.confirmerLivraison();
         essayer(() -> securite.authenticate("agent", "0000"));
+
+        System.out.println("--- Builder ---");
+        Expedition construite = Expedition.builder()
+                .colis(new Colis("COL-007", 6.0))
+                .troncon(new SuiviRenforce(new TronconSimple(casablanca, rabat, 90)))
+                .troncon(new TronconSimple(rabat, kenitra, 45))
+                .build();
+        afficherOptions(construite);
+        essayer(() -> Expedition.builder()
+                .colis(new Colis("COL-008", 1.0))
+                .troncon(new TronconSimple(casablanca, rabat, 90))
+                .troncon(new TronconSimple(casablanca, kenitra, 130))
+                .build());
+        essayer(() -> Expedition.builder()
+                .troncon(new TronconSimple(casablanca, rabat, 90))
+                .build());
     }
 
     private static void afficherOptions(Expedition expedition) {
