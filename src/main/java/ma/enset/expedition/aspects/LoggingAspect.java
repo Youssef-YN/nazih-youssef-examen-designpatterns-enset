@@ -32,7 +32,8 @@ public class LoggingAspect {
 
     @Pointcut("execution(* ma.enset.expedition..*.*(..))"
             + " && !within(ma.enset.expedition.aspects..*)"
-            + " && !within(ma.enset.expedition.Application)")
+            + " && !within(ma.enset.expedition.Application)"
+            + " && !within(ma.enset.expedition.ui..*)")
     public void methodesDuModele() {
     }
 
