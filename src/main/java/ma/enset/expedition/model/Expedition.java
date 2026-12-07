@@ -23,12 +23,31 @@ public class Expedition implements Observable {
         etat.verifierModification();
         Objects.requireNonNull(troncon);
         if (!itineraire.isEmpty()) {
-            Site arriveePrecedente = itineraire.getLast().getArrivee();
-            if (!arriveePrecedente.getCode().equals(troncon.getDepart().getCode())) {
-                throw new IllegalArgumentException("Le tronçon doit partir de " + arriveePrecedente.getNom());
-            }
+            verifierRaccordement(itineraire.getLast(), troncon);
         }
         itineraire.add(troncon);
+    }
+
+    public void remplacerTroncon(int index, Troncon troncon) {
+        etat.verifierModification();
+        Objects.requireNonNull(troncon);
+        Objects.checkIndex(index, itineraire.size());
+        if (index > 0) {
+            verifierRaccordement(itineraire.get(index - 1), troncon);
+        }
+        if (index < itineraire.size() - 1) {
+            verifierRaccordement(troncon, itineraire.get(index + 1));
+        }
+        itineraire.set(index, troncon);
+    }
+
+    private static void verifierRaccordement(Troncon precedent, Troncon suivant) {
+        Site arrivee = precedent.getArrivee();
+        Site depart = suivant.getDepart();
+        if (!arrivee.getCode().equals(depart.getCode())) {
+            throw new IllegalArgumentException("Itinéraire non raccordé : arrivée " + arrivee.getNom()
+                    + ", départ " + depart.getNom());
+        }
     }
 
     public void retirerTroncon() {

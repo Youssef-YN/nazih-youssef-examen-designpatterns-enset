@@ -1,12 +1,15 @@
 package ma.enset.expedition;
 
 import java.util.Locale;
+import ma.enset.expedition.decorator.ManutentionSpeciale;
+import ma.enset.expedition.decorator.SuiviRenforce;
 import ma.enset.expedition.adapter.AncienCalculateur;
 import ma.enset.expedition.adapter.AncienCalculateurAdapter;
 import ma.enset.expedition.model.Colis;
 import ma.enset.expedition.model.Expedition;
 import ma.enset.expedition.model.Site;
 import ma.enset.expedition.model.Troncon;
+import ma.enset.expedition.model.TronconSimple;
 import ma.enset.expedition.model.TypeSite;
 import ma.enset.expedition.observer.ServiceInformationClient;
 import ma.enset.expedition.observer.TableauDeBord;
@@ -28,8 +31,8 @@ public class Application {
             System.out.println("Erreur : " + e.getMessage());
         }
 
-        expedition.ajouterTroncon(new Troncon(casablanca, rabat, 90));
-        expedition.ajouterTroncon(new Troncon(rabat, kenitra, 45));
+        expedition.ajouterTroncon(new TronconSimple(casablanca, rabat, 90));
+        expedition.ajouterTroncon(new TronconSimple(rabat, kenitra, 45));
         afficher(expedition);
         afficherCout(expedition);
 
@@ -43,7 +46,7 @@ public class Application {
                 ancienTarif.calculerCout(2.3456, 10));
 
         try {
-            expedition.ajouterTroncon(new Troncon(rabat, casablanca, 90));
+            expedition.ajouterTroncon(new TronconSimple(rabat, casablanca, 90));
         } catch (IllegalArgumentException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
@@ -55,7 +58,7 @@ public class Application {
         }
 
         try {
-            new Troncon(casablanca, rabat, -10);
+            new TronconSimple(casablanca, rabat, -10);
         } catch (IllegalArgumentException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
@@ -69,7 +72,7 @@ public class Application {
         essayer(expedition::confirmerLivraison);
         expedition.expedier();
         System.out.println("COL-001 : " + expedition.getEtat().getNom());
-        essayer(() -> expedition.ajouterTroncon(new Troncon(kenitra, rabat, 45)));
+        essayer(() -> expedition.ajouterTroncon(new TronconSimple(kenitra, rabat, 45)));
         essayer(expedition::retirerTroncon);
         essayer(expedition::expedier);
         System.out.println("COL-001 : " + expedition.getEtat().getNom() + ", "
@@ -82,7 +85,7 @@ public class Application {
 
         System.out.println("--- Notifications ---");
         Expedition suivie = new Expedition(new Colis("COL-004", 2.0));
-        suivie.ajouterTroncon(new Troncon(casablanca, rabat, 90));
+        suivie.ajouterTroncon(new TronconSimple(casablanca, rabat, 90));
         TableauDeBord tableauDeBord = new TableauDeBord();
         ServiceInformationClient serviceClient = new ServiceInformationClient();
         suivie.subscribe(tableauDeBord);
@@ -91,6 +94,33 @@ public class Application {
         essayer(suivie::expedier);
         suivie.unsubscribe(serviceClient);
         suivie.confirmerLivraison();
+
+        System.out.println("--- Options ---");
+        Expedition avecOptions = new Expedition(new Colis("COL-005", 4.5));
+        avecOptions.ajouterTroncon(new TronconSimple(casablanca, rabat, 90));
+        avecOptions.ajouterTroncon(new TronconSimple(rabat, kenitra, 45));
+        afficherOptions(avecOptions);
+
+        avecOptions.remplacerTroncon(0, new SuiviRenforce(avecOptions.getItineraire().get(0)));
+        avecOptions.remplacerTroncon(1, new ManutentionSpeciale(new SuiviRenforce(avecOptions.getItineraire().get(1))));
+        afficherOptions(avecOptions);
+
+        avecOptions.getItineraire().get(1).setPolitiqueTarifaire(new TarifExpress());
+        afficherOptions(avecOptions);
+
+        essayer(() -> avecOptions.remplacerTroncon(1, new TronconSimple(casablanca, kenitra, 130)));
+        avecOptions.expedier();
+        essayer(() -> avecOptions.remplacerTroncon(0, new SuiviRenforce(avecOptions.getItineraire().get(0))));
+        afficherOptions(avecOptions);
+    }
+
+    private static void afficherOptions(Expedition expedition) {
+        double poids = expedition.getColis().getPoids();
+        for (Troncon troncon : expedition.getItineraire()) {
+            System.out.printf(Locale.ROOT, "  %s | %s | %.2f DH%n", troncon.getDescription(),
+                    troncon.getPolitiqueTarifaire().getClass().getSimpleName(), troncon.calculerCout(poids));
+        }
+        System.out.printf(Locale.ROOT, "Coût estimé : %.2f DH%n", expedition.estimerCout());
     }
 
     private static void essayer(Runnable operation) {

@@ -1,45 +1,19 @@
 package ma.enset.expedition.model;
 
-import java.util.Objects;
 import ma.enset.expedition.tarif.PolitiqueTarifaire;
-import ma.enset.expedition.tarif.TarifStandard;
 
-public class Troncon {
-    private final Site depart;
-    private final Site arrivee;
-    private final double distance;
-    private PolitiqueTarifaire politiqueTarifaire = new TarifStandard();
+public abstract class Troncon {
+    public abstract Site getDepart();
 
-    public Troncon(Site depart, Site arrivee, double distance) {
-        if (distance <= 0) {
-            throw new IllegalArgumentException("La distance doit être strictement positive");
-        }
-        this.depart = Objects.requireNonNull(depart);
-        this.arrivee = Objects.requireNonNull(arrivee);
-        this.distance = distance;
-    }
+    public abstract Site getArrivee();
 
-    public Site getDepart() {
-        return depart;
-    }
+    public abstract double getDistance();
 
-    public Site getArrivee() {
-        return arrivee;
-    }
+    public abstract PolitiqueTarifaire getPolitiqueTarifaire();
 
-    public double getDistance() {
-        return distance;
-    }
+    public abstract void setPolitiqueTarifaire(PolitiqueTarifaire politiqueTarifaire);
 
-    public PolitiqueTarifaire getPolitiqueTarifaire() {
-        return politiqueTarifaire;
-    }
+    public abstract double calculerCout(double poids);
 
-    public void setPolitiqueTarifaire(PolitiqueTarifaire politiqueTarifaire) {
-        this.politiqueTarifaire = Objects.requireNonNull(politiqueTarifaire);
-    }
-
-    public double calculerCout(double poids) {
-        return politiqueTarifaire.calculerCout(poids, distance);
-    }
+    public abstract String getDescription();
 }
