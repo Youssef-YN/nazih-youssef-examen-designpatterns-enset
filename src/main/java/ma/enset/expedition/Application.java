@@ -1,11 +1,14 @@
 package ma.enset.expedition;
 
 import java.util.Locale;
+import ma.enset.expedition.adapter.AncienCalculateur;
+import ma.enset.expedition.adapter.AncienCalculateurAdapter;
 import ma.enset.expedition.model.Colis;
 import ma.enset.expedition.model.Expedition;
 import ma.enset.expedition.model.Site;
 import ma.enset.expedition.model.Troncon;
 import ma.enset.expedition.model.TypeSite;
+import ma.enset.expedition.tarif.PolitiqueTarifaire;
 import ma.enset.expedition.tarif.TarifExpress;
 
 public class Application {
@@ -30,6 +33,12 @@ public class Application {
 
         expedition.getItineraire().get(1).setPolitiqueTarifaire(new TarifExpress());
         afficherCout(expedition);
+
+        PolitiqueTarifaire ancienTarif = new AncienCalculateurAdapter(new AncienCalculateur());
+        expedition.getItineraire().get(0).setPolitiqueTarifaire(ancienTarif);
+        afficherCout(expedition);
+        System.out.printf(Locale.ROOT, "Ancien calculateur, 2.3456 kg sur 10 km : %.2f DH%n",
+                ancienTarif.calculerCout(2.3456, 10));
 
         try {
             expedition.ajouterTroncon(new Troncon(rabat, casablanca, 90));
