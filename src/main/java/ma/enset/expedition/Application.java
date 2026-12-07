@@ -57,6 +57,34 @@ public class Application {
         } catch (IllegalArgumentException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
+
+        System.out.println("--- Cycle de vie ---");
+        Expedition vide = new Expedition(new Colis("COL-003", 1.2));
+        essayer(vide::expedier);
+        System.out.println("COL-003 : " + vide.getEtat().getNom());
+
+        System.out.println("COL-001 : " + expedition.getEtat().getNom());
+        essayer(expedition::confirmerLivraison);
+        expedition.expedier();
+        System.out.println("COL-001 : " + expedition.getEtat().getNom());
+        essayer(() -> expedition.ajouterTroncon(new Troncon(kenitra, rabat, 45)));
+        essayer(expedition::retirerTroncon);
+        essayer(expedition::expedier);
+        System.out.println("COL-001 : " + expedition.getEtat().getNom() + ", "
+                + expedition.getItineraire().size() + " tronçons");
+        expedition.confirmerLivraison();
+        System.out.println("COL-001 : " + expedition.getEtat().getNom());
+        essayer(expedition::confirmerLivraison);
+        essayer(expedition::expedier);
+        System.out.println("COL-001 : " + expedition.getEtat().getNom());
+    }
+
+    private static void essayer(Runnable operation) {
+        try {
+            operation.run();
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            System.out.println("Erreur : " + e.getMessage());
+        }
     }
 
     private static void afficher(Expedition expedition) {

@@ -4,16 +4,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import ma.enset.expedition.etat.EtatExpedition;
+import ma.enset.expedition.etat.Preparation;
 
 public class Expedition {
     private final Colis colis;
     private final List<Troncon> itineraire = new ArrayList<>();
+    private EtatExpedition etat = new Preparation();
 
     public Expedition(Colis colis) {
         this.colis = Objects.requireNonNull(colis);
     }
 
     public void ajouterTroncon(Troncon troncon) {
+        etat.verifierModification();
         Objects.requireNonNull(troncon);
         if (!itineraire.isEmpty()) {
             Site arriveePrecedente = itineraire.getLast().getArrivee();
@@ -25,10 +29,23 @@ public class Expedition {
     }
 
     public void retirerTroncon() {
+        etat.verifierModification();
         if (itineraire.isEmpty()) {
             throw new IllegalStateException("L'itinéraire est vide");
         }
         itineraire.removeLast();
+    }
+
+    public void expedier() {
+        changerEtat(etat.expedier(this));
+    }
+
+    public void confirmerLivraison() {
+        changerEtat(etat.confirmerLivraison());
+    }
+
+    private void changerEtat(EtatExpedition etat) {
+        this.etat = etat;
     }
 
     public boolean estValide() {
@@ -48,6 +65,10 @@ public class Expedition {
 
     public Colis getColis() {
         return colis;
+    }
+
+    public EtatExpedition getEtat() {
+        return etat;
     }
 
     public List<Troncon> getItineraire() {
