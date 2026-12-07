@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import ma.enset.expedition.aspects.SecuredByAspect;
 import ma.enset.expedition.etat.EtatExpedition;
 import ma.enset.expedition.etat.Preparation;
 import ma.enset.expedition.observer.Observable;
@@ -58,10 +59,12 @@ public class Expedition implements Observable {
         itineraire.removeLast();
     }
 
+    @SecuredByAspect(roles = {"AGENT"})
     public void expedier() {
         changerEtat(etat.expedier(this));
     }
 
+    @SecuredByAspect(roles = {"AGENT"})
     public void confirmerLivraison() {
         changerEtat(etat.confirmerLivraison());
     }

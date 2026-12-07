@@ -1,6 +1,7 @@
 package ma.enset.expedition;
 
 import java.util.Locale;
+import ma.enset.expedition.aspects.SecurityContext;
 import ma.enset.expedition.decorator.ManutentionSpeciale;
 import ma.enset.expedition.decorator.SuiviRenforce;
 import ma.enset.expedition.adapter.AncienCalculateur;
@@ -18,6 +19,9 @@ import ma.enset.expedition.tarif.TarifExpress;
 
 public class Application {
     public static void main(String[] args) {
+        SecurityContext securite = SecurityContext.getInstance();
+        securite.authenticate("agent", "1234");
+
         Site casablanca = new Site("CAS", "Casablanca", TypeSite.DEPOT);
         Site rabat = new Site("RAB", "Rabat", TypeSite.CENTRE_TRI);
         Site kenitra = new Site("KEN", "Kénitra", TypeSite.POINT_RELAIS);
@@ -112,6 +116,25 @@ public class Application {
         avecOptions.expedier();
         essayer(() -> avecOptions.remplacerTroncon(0, new SuiviRenforce(avecOptions.getItineraire().get(0))));
         afficherOptions(avecOptions);
+
+        System.out.println("--- Contrôle d'accès ---");
+        Expedition protegee = new Expedition(new Colis("COL-006", 3.0));
+        protegee.ajouterTroncon(new TronconSimple(rabat, kenitra, 45));
+        protegee.subscribe(new TableauDeBord());
+        securite.logout();
+        essayer(protegee::expedier);
+        System.out.println("COL-006 : " + protegee.getEtat().getNom());
+        securite.authenticate("client", "1234");
+        essayer(protegee::expedier);
+        System.out.println("COL-006 : " + protegee.getEtat().getNom());
+        securite.authenticate("agent", "1234");
+        protegee.expedier();
+        securite.authenticate("client", "1234");
+        essayer(protegee::confirmerLivraison);
+        System.out.println("COL-006 : " + protegee.getEtat().getNom());
+        securite.authenticate("agent", "1234");
+        protegee.confirmerLivraison();
+        essayer(() -> securite.authenticate("agent", "0000"));
     }
 
     private static void afficherOptions(Expedition expedition) {
@@ -126,7 +149,7 @@ public class Application {
     private static void essayer(Runnable operation) {
         try {
             operation.run();
-        } catch (IllegalStateException | IllegalArgumentException e) {
+        } catch (IllegalStateException | IllegalArgumentException | SecurityException e) {
             System.out.println("Erreur : " + e.getMessage());
         }
     }
