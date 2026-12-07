@@ -8,6 +8,8 @@ import ma.enset.expedition.model.Expedition;
 import ma.enset.expedition.model.Site;
 import ma.enset.expedition.model.Troncon;
 import ma.enset.expedition.model.TypeSite;
+import ma.enset.expedition.observer.ServiceInformationClient;
+import ma.enset.expedition.observer.TableauDeBord;
 import ma.enset.expedition.tarif.PolitiqueTarifaire;
 import ma.enset.expedition.tarif.TarifExpress;
 
@@ -77,6 +79,18 @@ public class Application {
         essayer(expedition::confirmerLivraison);
         essayer(expedition::expedier);
         System.out.println("COL-001 : " + expedition.getEtat().getNom());
+
+        System.out.println("--- Notifications ---");
+        Expedition suivie = new Expedition(new Colis("COL-004", 2.0));
+        suivie.ajouterTroncon(new Troncon(casablanca, rabat, 90));
+        TableauDeBord tableauDeBord = new TableauDeBord();
+        ServiceInformationClient serviceClient = new ServiceInformationClient();
+        suivie.subscribe(tableauDeBord);
+        suivie.subscribe(serviceClient);
+        suivie.expedier();
+        essayer(suivie::expedier);
+        suivie.unsubscribe(serviceClient);
+        suivie.confirmerLivraison();
     }
 
     private static void essayer(Runnable operation) {

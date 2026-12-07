@@ -6,11 +6,14 @@ import java.util.List;
 import java.util.Objects;
 import ma.enset.expedition.etat.EtatExpedition;
 import ma.enset.expedition.etat.Preparation;
+import ma.enset.expedition.observer.Observable;
+import ma.enset.expedition.observer.Observer;
 
-public class Expedition {
+public class Expedition implements Observable {
     private final Colis colis;
     private final List<Troncon> itineraire = new ArrayList<>();
     private EtatExpedition etat = new Preparation();
+    private final List<Observer> observers = new ArrayList<>();
 
     public Expedition(Colis colis) {
         this.colis = Objects.requireNonNull(colis);
@@ -46,6 +49,24 @@ public class Expedition {
 
     private void changerEtat(EtatExpedition etat) {
         this.etat = etat;
+        notifyObservers();
+    }
+
+    @Override
+    public void subscribe(Observer observer) {
+        observers.add(Objects.requireNonNull(observer));
+    }
+
+    @Override
+    public void unsubscribe(Observer observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers() {
+        for (Observer observer : observers) {
+            observer.update(this);
+        }
     }
 
     public boolean estValide() {
